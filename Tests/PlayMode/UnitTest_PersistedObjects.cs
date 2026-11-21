@@ -122,6 +122,96 @@ namespace Infohazard.Sequencing.Tests.PlayMode {
 
         #endregion
 
+        #region Objects activated after loading
+
+        /// <summary>
+        /// Find a persisted object by name in the loaded scenes, including inactive ones.
+        /// </summary>
+        private static PersistedGameObject FindIncludingInactive(string objectName) {
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) {
+                foreach (GameObject root in UnityEngine.SceneManagement.SceneManager.GetSceneAt(i)
+                                                                                    .GetRootGameObjects()) {
+                    PersistedGameObject found = root.GetComponentsInChildren<PersistedGameObject>(true)
+                                                    .FirstOrDefault(o => o.name == objectName);
+                    if (found) return found;
+                }
+            }
+
+            return null;
+        }
+
+        [Test]
+        public async Task InactiveStaticObject_IsNotInitializedWhileInactive() {
+            await LoadPersistedLevel();
+            await Frames(2);
+
+            PersistedGameObject late = FindIncludingInactive(TestScenes.LateActivated);
+            Assert.IsNotNull(late);
+            Assert.IsFalse(late.Initialized);
+            Assert.IsFalse(PersistedGameObject.TryGetObjectWithID(late.InstanceID, out _));
+        }
+
+        [Test]
+        public async Task StaticObjectActivatedAfterLoading_InitializesInLevel() {
+            PersistedLevelRoot level = await LoadPersistedLevel();
+            PersistedGameObject late = FindIncludingInactive(TestScenes.LateActivated);
+
+            late.gameObject.SetActive(true);
+            await WaitUntilOrFail(() => late.Initialized, "late-activated object to initialize");
+
+            Assert.AreSame(level, late.Level);
+            Assert.IsNull(late.Region);
+            Assert.IsTrue(level.SaveData.Objects.Objects.Contains(late.SaveData));
+            Assert.AreSame(late, PersistedGameObject.GetObjectWithID(late.InstanceID));
+            Assert.IsTrue(late.GetComponent<PersistedTransform>().IsObjectFullyInitialized);
+        }
+
+        [Test]
+        public async Task StaticObjectActivatedAfterLoading_InitializesInRegion() {
+            PersistedLevelRoot level = await LoadPersistedLevel(TestScenes.PRegionA);
+            PersistedRegionRoot regionA = GetRegion(TestScenes.PRegionA);
+            PersistedGameObject late = FindIncludingInactive(TestScenes.RegionALateActivated);
+
+            late.gameObject.SetActive(true);
+            await WaitUntilOrFail(() => late.Initialized, "late-activated region object to initialize");
+
+            Assert.AreSame(regionA, late.Region);
+            Assert.IsTrue(regionA.SaveData.Objects.Objects.Contains(late.SaveData));
+            Assert.IsFalse(level.SaveData.Objects.Objects.Contains(late.SaveData));
+        }
+
+        [Test]
+        public async Task StaticObjectActivatedAfterLoading_KeepsStateAcrossReload() {
+            await LoadPersistedLevel();
+            PersistedGameObject late = FindIncludingInactive(TestScenes.LateActivated);
+            late.gameObject.SetActive(true);
+            await WaitUntilOrFail(() => late.Initialized, "late-activated object to initialize");
+            late.transform.position = new Vector3(70, 0, 0);
+
+            await SaveAndReload("Slot");
+            late = FindIncludingInactive(TestScenes.LateActivated);
+            Assert.IsFalse(late.gameObject.activeSelf, "Activation itself isn't persisted by the object.");
+
+            late.gameObject.SetActive(true);
+            await WaitUntilOrFail(() => late.Initialized, "late-activated object to initialize after reload");
+
+            Assert.AreEqual(new Vector3(70, 0, 0), late.transform.position);
+        }
+
+        [Test]
+        public async Task StaticObjectActivatedBeforeLoading_InitializesOnce() {
+            // Activated before LoadObjects, so loading collects it; Start must not initialize it a second time.
+            PersistedLevelRoot level = await LoadPersistedLevelActivating(TestScenes.LateActivated);
+            await Frames(2);
+
+            PersistedGameObject late = Find<PersistedGameObject>(TestScenes.LateActivated);
+            Assert.IsTrue(late.Initialized);
+            Assert.AreEqual(1, level.SaveData.Objects.Objects.Count(o => o.InstanceID == late.InstanceID));
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        #endregion
+
         #region PersistedLevelRoot
 
         [Test]

@@ -108,8 +108,35 @@ namespace Infohazard.Sequencing {
             OnSpawned();
         }
 
+        private void Start() {
+            if (!Application.isPlaying) return;
+
+            // A scene object that was inactive when its scene's objects loaded is skipped by CollectGameObjects,
+            // and doesn't wake until something activates it. Initialize it now, as loading would have.
+            // This runs in Start rather than Awake so that every component in the hierarchy has had its Awake
+            // (as they have when loading initializes objects), and so that spawned instances have already been
+            // set up by SetupDynamicInstance, which runs right after instantiation.
+            if (_needsToInitialize && !IsDynamicInstance && _instanceID != 0 && IsSceneLoaded()) {
+                Initialize();
+                InitializeComponents();
+                PostLoad().Forget();
+            }
+        }
+
         private void OnDestroy() {
             OnDespawned();
+        }
+
+        /// <summary>
+        /// Whether the persisted objects of this object's level and region have finished loading, so this object
+        /// will not be initialized by that loading and must initialize itself.
+        /// </summary>
+        private bool IsSceneLoaded() {
+            PersistedLevelRoot level = PersistedLevelRoot.Current;
+            if (level == null || !level.ObjectsLoaded) return false;
+
+            SceneLoadingManager.Instance.GetSceneLoadedState(gameObject.scene.name, out _, out RegionRoot region);
+            return region is not PersistedRegionRoot { ObjectsLoaded: false };
         }
 
         private PersistedObjectCollection Container {
@@ -172,11 +199,7 @@ namespace Infohazard.Sequencing {
             _instanceID = instanceID;
             IsDynamicInstance = true;
 
-            PersistedLevelRoot level = PersistedLevelRoot.Current;
-            if (level == null || !level.ObjectsLoaded) return;
-
-            SceneLoadingManager.Instance.GetSceneLoadedState(gameObject.scene.name, out _, out RegionRoot region);
-            if (region is PersistedRegionRoot { ObjectsLoaded: false }) return;
+            if (!IsSceneLoaded()) return;
 
             Initialize();
             InitializeComponents();

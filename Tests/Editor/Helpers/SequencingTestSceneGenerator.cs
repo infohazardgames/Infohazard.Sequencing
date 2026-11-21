@@ -91,6 +91,11 @@ namespace Infohazard.Sequencing.Tests.Editor {
                 // Inactive so only the tests that want conversion get it (they activate them before LoadObjects).
                 bad.SetActive(false);
                 good.SetActive(false);
+
+                // Inactive until a test activates it after objects have loaded, as a cutscene might.
+                GameObject lateActivated = CreatePersisted(TestScenes.LateActivated, new Vector3(7, 0, 0), 7007);
+                AddPersistedTransform(lateActivated);
+                lateActivated.SetActive(false);
             });
 
             CreateRootScene<PersistedRegionRoot>(TestScenes.PRegionA, "RegionRoot", pRegionA, () => {
@@ -101,6 +106,11 @@ namespace Infohazard.Sequencing.Tests.Editor {
                                                    TestScenes.MoverPrefabKey);
                 AddPersistedTransform(mover);
                 mover.AddComponent<CanMoveBetweenRegions>();
+
+                GameObject lateActivated =
+                    CreatePersisted(TestScenes.RegionALateActivated, new Vector3(0, 0, 12), 7103);
+                AddPersistedTransform(lateActivated);
+                lateActivated.SetActive(false);
             });
 
             CreateRootScene<PersistedRegionRoot>(TestScenes.PRegionB, "RegionRoot", pRegionB, () => {

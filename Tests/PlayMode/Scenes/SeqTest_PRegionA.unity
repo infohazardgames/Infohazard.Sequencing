@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &220812864
+--- !u!1 &539599806
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,30 +127,69 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 220812865}
+  - component: {fileID: 539599809}
+  - component: {fileID: 539599808}
+  - component: {fileID: 539599807}
   m_Layer: 0
-  m_Name: Dynamic Objects
+  m_Name: RegionALateActivated
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &220812865
+  m_IsActive: 0
+--- !u!114 &539599807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539599806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03d48f4d70d3a97459c8f8f3fa78fb58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Infohazard.Sequencing::Infohazard.Sequencing.PersistedTransform
+  _transform: {fileID: 539599809}
+  _savePosition: 1
+  _saveRotation: 1
+  _saveScale: 0
+  _localSpace: 0
+--- !u!114 &539599808
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 539599806}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02cf79d086fdb6b4fb4e1076345de38e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Infohazard.Sequencing::Infohazard.Sequencing.PersistedGameObject
+  _prefabReference:
+    m_AssetGUID: 
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  _instanceID: 7103
+  _immediatelyConvert: 0
+--- !u!4 &539599809
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 220812864}
+  m_GameObject: {fileID: 539599806}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1297688232}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &473688522
+--- !u!1 &680041813
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -158,10 +197,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 473688526}
-  - component: {fileID: 473688525}
-  - component: {fileID: 473688524}
-  - component: {fileID: 473688523}
+  - component: {fileID: 680041817}
+  - component: {fileID: 680041816}
+  - component: {fileID: 680041815}
+  - component: {fileID: 680041814}
   m_Layer: 0
   m_Name: Mover
   m_TagString: Untagged
@@ -169,43 +208,43 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &473688523
+--- !u!114 &680041814
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 473688522}
+  m_GameObject: {fileID: 680041813}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a7b9beeec630ff04d9eca53a649b4d88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Infohazard.Sequencing::Infohazard.Sequencing.CanMoveBetweenRegions
   _enableRegionTransition: 1
---- !u!114 &473688524
+--- !u!114 &680041815
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 473688522}
+  m_GameObject: {fileID: 680041813}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 03d48f4d70d3a97459c8f8f3fa78fb58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Infohazard.Sequencing::Infohazard.Sequencing.PersistedTransform
-  _transform: {fileID: 473688526}
+  _transform: {fileID: 680041817}
   _savePosition: 1
   _saveRotation: 1
   _saveScale: 0
   _localSpace: 0
---- !u!114 &473688525
+--- !u!114 &680041816
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 473688522}
+  m_GameObject: {fileID: 680041813}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 02cf79d086fdb6b4fb4e1076345de38e, type: 3}
@@ -219,13 +258,13 @@ MonoBehaviour:
     m_EditorAssetChanged: 0
   _instanceID: 7102
   _immediatelyConvert: 0
---- !u!4 &473688526
+--- !u!4 &680041817
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 473688522}
+  m_GameObject: {fileID: 680041813}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 11}
@@ -234,7 +273,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1297688230
+--- !u!1 &979795829
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -242,8 +281,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1297688232}
-  - component: {fileID: 1297688231}
+  - component: {fileID: 979795831}
+  - component: {fileID: 979795830}
   m_Layer: 0
   m_Name: RegionRoot
   m_TagString: Untagged
@@ -251,37 +290,37 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1297688231
+--- !u!114 &979795830
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1297688230}
+  m_GameObject: {fileID: 979795829}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 93151835fae357747b70fe5f965ec399, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Infohazard.Sequencing::Infohazard.Sequencing.PersistedRegionRoot
   _manifestEntry: {fileID: 11400000, guid: 039e2cec4fa886740b049e6e0c54f551, type: 2}
-  _dynamicObjectRoot: {fileID: 220812865}
---- !u!4 &1297688232
+  _dynamicObjectRoot: {fileID: 1472143317}
+--- !u!4 &979795831
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1297688230}
+  m_GameObject: {fileID: 979795829}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 220812865}
+  - {fileID: 1472143317}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1488099235
+--- !u!1 &1197365439
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -289,9 +328,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1488099238}
-  - component: {fileID: 1488099237}
-  - component: {fileID: 1488099236}
+  - component: {fileID: 1197365442}
+  - component: {fileID: 1197365441}
+  - component: {fileID: 1197365440}
   m_Layer: 0
   m_Name: RegionACrate
   m_TagString: Untagged
@@ -299,30 +338,30 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1488099236
+--- !u!114 &1197365440
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1488099235}
+  m_GameObject: {fileID: 1197365439}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 03d48f4d70d3a97459c8f8f3fa78fb58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Infohazard.Sequencing::Infohazard.Sequencing.PersistedTransform
-  _transform: {fileID: 1488099238}
+  _transform: {fileID: 1197365442}
   _savePosition: 1
   _saveRotation: 1
   _saveScale: 0
   _localSpace: 0
---- !u!114 &1488099237
+--- !u!114 &1197365441
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1488099235}
+  m_GameObject: {fileID: 1197365439}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 02cf79d086fdb6b4fb4e1076345de38e, type: 3}
@@ -336,13 +375,13 @@ MonoBehaviour:
     m_EditorAssetChanged: 0
   _instanceID: 7101
   _immediatelyConvert: 0
---- !u!4 &1488099238
+--- !u!4 &1197365442
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1488099235}
+  m_GameObject: {fileID: 1197365439}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 10}
@@ -351,10 +390,42 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1472143316
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1472143317}
+  m_Layer: 0
+  m_Name: Dynamic Objects
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1472143317
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1472143316}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 979795831}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1297688232}
-  - {fileID: 1488099238}
-  - {fileID: 473688526}
+  - {fileID: 979795831}
+  - {fileID: 1197365442}
+  - {fileID: 680041817}
+  - {fileID: 539599809}

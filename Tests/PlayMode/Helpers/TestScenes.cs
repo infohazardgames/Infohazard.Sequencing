@@ -109,6 +109,9 @@ namespace Infohazard.Sequencing.Tests.PlayMode {
         /// </summary>
         public const string GoodConverter = "GoodConverter";
 
+        /// <summary>PersistedTransform. Inactive; tests activate it after objects have loaded.</summary>
+        public const string LateActivated = "LateActivated";
+
         // Static persisted objects in the persisted regions.
 
         /// <summary>In <see cref="PRegionA"/>, with a PersistedTransform.</summary>
@@ -116,6 +119,11 @@ namespace Infohazard.Sequencing.Tests.PlayMode {
 
         /// <summary>In <see cref="PRegionB"/>, with a PersistedTransform.</summary>
         public const string RegionBCrate = "RegionBCrate";
+
+        /// <summary>
+        /// In <see cref="PRegionA"/>, with a PersistedTransform. Inactive; tests activate it after objects have loaded.
+        /// </summary>
+        public const string RegionALateActivated = "RegionALateActivated";
 
         /// <summary>
         /// In <see cref="PRegionA"/>: CanMoveBetweenRegions, PersistedTransform, prefab <see cref="MoverPrefabKey"/>.
