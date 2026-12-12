@@ -39,7 +39,7 @@ using UnityEditor.Experimental.SceneManagement;
 
 namespace Infohazard.Sequencing {
     [ExecuteAlways]
-    public class PersistedGameObject : PersistedGameObjectBase, IPersistedInstance {
+    public class PersistedGameObject : PersistedGameObjectBase, IPersistedInstance, IPlayModeStartup {
         [SerializeField, SelfAssetReference] private AssetReferenceGameObject _prefabReference;
         [SerializeField] private ulong _instanceID;
         [SerializeField] private bool _immediatelyConvert = false;
@@ -109,6 +109,11 @@ namespace Infohazard.Sequencing {
             base.Awake();
             OnSpawned();
         }
+
+        // Awake and Start only do anything when playing, so they have to run again if scene reload is disabled.
+        void IPlayModeStartup.PlayModeAwake() => Awake();
+
+        void IPlayModeStartup.PlayModeStart() => Start();
 
         private void Start() {
             if (!Application.isPlaying) return;
