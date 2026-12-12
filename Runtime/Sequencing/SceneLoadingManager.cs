@@ -126,26 +126,32 @@ namespace Infohazard.Sequencing {
                     ? SceneLoadingType.Region
                     : SceneLoadingType.Scene;
 
-            AsyncOperation sceneOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
+            AsyncOperation sceneOperation = null;
 
-            if (sceneOperation == null) {
-#if UNITY_EDITOR
-                sceneOperation = EditorSceneManager.LoadSceneAsyncInPlayMode(
-                    sceneNameOrPath, new LoadSceneParameters(LoadSceneMode.Additive));
-
-                if (sceneOperation != null) {
-                    Debug.LogWarning($"Loading scene {sceneNameOrPath} that is not in the build settings. This will not work in a build.");
-                }
+            // A scene can be open without having been loaded here, for example when entering play mode with it open
+            // in the Editor. It's initialized where it is (with no AsyncOperation) instead of loading a second copy.
+            if (!(state.Type == SceneStateType.Unloaded && SceneManager.GetSceneByName(sceneName).isLoaded)) {
+                sceneOperation = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Additive);
 
                 if (sceneOperation == null) {
-                    return default;
-                }
-#else
-                return default;
-#endif
-            }
+#if UNITY_EDITOR
+                    sceneOperation = EditorSceneManager.LoadSceneAsyncInPlayMode(
+                        sceneNameOrPath, new LoadSceneParameters(LoadSceneMode.Additive));
 
-            sceneOperation.allowSceneActivation = autoActivate;
+                    if (sceneOperation != null) {
+                        Debug.LogWarning($"Loading scene {sceneNameOrPath} that is not in the build settings. This will not work in a build.");
+                    }
+
+                    if (sceneOperation == null) {
+                        return default;
+                    }
+#else
+                    return default;
+#endif
+                }
+
+                sceneOperation.allowSceneActivation = autoActivate;
+            }
 
             SceneLoadingOperation op = new SceneLoadingOperation {
                 Operation = sceneOperation,
@@ -158,6 +164,7 @@ namespace Infohazard.Sequencing {
                     Operation = sceneOperation,
                 },
             };
+            op.PartialOperation.Owner = op;
             // Shared, so any number of callers can wait on the same load.
             op.Task = Share(LoadSceneAsync(op));
 
@@ -195,7 +202,12 @@ namespace Infohazard.Sequencing {
         }
 
         private async UniTask LoadSceneAsync(SceneLoadingOperation operation) {
-            await operation.Operation;
+            if (operation.Operation != null) {
+                await operation.Operation;
+            } else {
+                // An already open scene still finishes a frame later, like a load, so its objects have all started.
+                await UniTask.Yield();
+            }
 
             Scene scene = SceneManager.GetSceneByName(operation.SceneName);
             if (!scene.isLoaded) {
@@ -401,7 +413,7 @@ namespace Infohazard.Sequencing {
             if (!_sceneGroups.TryGetValue(group, out SceneGroupInfo groupInfo)) return;
 
             foreach (SceneLoadingOperation op in groupInfo.LoadingScenes) {
-                if ((op.SceneType & typesToActivate) != 0) {
+                if (op.Operation != null && (op.SceneType & typesToActivate) != 0) {
                     op.Operation.allowSceneActivation = true;
                 }
             }
@@ -421,7 +433,7 @@ namespace Infohazard.Sequencing {
             public SceneLoadingType SceneType { get; set; }
             public bool IsCancelled { get; set; }
             public SceneGroupInfo GroupInfo { get; set; }
-            public float Progress => Operation.progress;
+            public float Progress => Operation?.progress ?? 1;
             public SceneLoadingPartialOperation PartialOperation { get; set; }
 
             public UniTask WaitForCompletionTask() => Task;
@@ -429,9 +441,13 @@ namespace Infohazard.Sequencing {
 
         private class SceneLoadingPartialOperation : IProgressSource {
             public AsyncOperation Operation { get; set; }
-            public float Progress => Operation.progress / 0.9f;
+            public SceneLoadingOperation Owner { get; set; }
+            public float Progress => Operation != null ? Operation.progress / 0.9f : 1;
 
             public UniTask WaitForCompletionTask() {
+                // An already open scene has nothing to partially load, so wait for it to be initialized.
+                if (Operation == null) return Owner.WaitForCompletionTask();
+
                 return UniTask.WaitUntil(() => Operation.progress >= 0.9f);
             }
         }

@@ -34,9 +34,11 @@ namespace Infohazard.Sequencing {
         /// Reset all static state of LevelRoot to its initial values.
         /// </summary>
         /// <remarks>
-        /// This exists for unit tests and editor tooling (such as entering play mode without a domain reload).
+        /// This exists for unit tests, and it is called automatically when play mode starts so that nothing carries
+        /// over from the last session when the domain is not reloaded.
         /// It typically should not be called from game code.
         /// </remarks>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetStaticState() {
             Current = null;
         }

@@ -35,6 +35,84 @@ namespace Infohazard.Sequencing.Tests.PlayMode {
     [PrebuildSetup(typeof(SequencingTestScenesSetup))]
     [PostBuildCleanup(typeof(SequencingTestScenesSetup))]
     public class UnitTest_SceneLoadingManager : SceneTestFixture {
+        #region Already open scenes
+
+        // Scenes opened without the manager, as when entering play mode with them open in the Editor.
+        private static async UniTask OpenWithoutLoader(string scenePath) {
+            await SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Additive);
+        }
+
+        [Test]
+        public async Task LoadScene_AlreadyOpen_UsesItInsteadOfLoadingAgain() {
+            await OpenWithoutLoader(TestScenes.Plain);
+
+            SceneLoadOperations ops = Loader.LoadScene(TestScenes.Plain, true, true, null);
+
+            Assert.IsTrue(ops.IsValid);
+            Assert.AreEqual(SceneStateType.Loading, StateOf(TestScenes.Plain));
+            await AwaitOrFail(ops.FullOperation.WaitForCompletionTask(), "adopting");
+
+            Assert.AreEqual(SceneStateType.Loaded, StateOf(TestScenes.Plain));
+            Assert.AreEqual(1, LoadedCount(TestScenes.Plain));
+            Assert.AreEqual(TestScenes.Plain, SceneManager.GetActiveScene().path);
+        }
+
+        [Test]
+        public async Task LoadScene_AlreadyOpenLevelAndRegion_InitializesThem() {
+            await OpenWithoutLoader(TestScenes.Level);
+            await OpenWithoutLoader(TestScenes.RegionA);
+            Assert.IsNull(LevelRoot.Current);
+
+            SceneLoadOperations level = Loader.LoadScene(TestScenes.Level, false, false, null);
+            // Waiting only for the partial load must still leave the level ready for its regions.
+            await AwaitOrFail(level.PartialOperation.WaitForCompletionTask(), "adopting level");
+            Assert.IsNotNull(LevelRoot.Current);
+
+            SceneLoadOperations region = Loader.LoadScene(TestScenes.RegionA, false, false, null);
+            await AwaitOrFail(region.FullOperation.WaitForCompletionTask(), "adopting region");
+
+            Assert.IsTrue(LevelRoot.Current.LoadedRegions.ContainsKey(TestScenes.RegionAID));
+            Assert.AreEqual(1, LoadedCount(TestScenes.Level));
+            Assert.AreEqual(1, LoadedCount(TestScenes.RegionA));
+        }
+
+        [Test]
+        public async Task ActivateLoadingScenes_WhileAdopting_DoesNotThrow() {
+            await OpenWithoutLoader(TestScenes.Plain);
+            SceneLoadOperations ops = Loader.LoadScene(TestScenes.Plain, false, false, null);
+
+            Assert.IsTrue(Loader.IsLoadingAnyScenes());
+            Assert.DoesNotThrow(() => Loader.ActivateLoadingScenes());
+            Assert.That(ops.FullOperation.Progress, Is.EqualTo(1));
+            await AwaitOrFail(ops.FullOperation.WaitForCompletionTask(), "adopting");
+        }
+
+        [Test]
+        public async Task AllScenesFinishedLoading_FiresForAdoptedScene() {
+            await OpenWithoutLoader(TestScenes.Plain);
+            int finished = 0;
+            Loader.AllScenesFinishedLoading += () => finished++;
+
+            SceneLoadOperations ops = Loader.LoadScene(TestScenes.Plain, true, false, null);
+            await AwaitOrFail(ops.FullOperation.WaitForCompletionTask(), "adopting");
+            await Frames(2);
+
+            Assert.AreEqual(1, finished);
+        }
+
+        [Test]
+        public async Task UnloadScene_AdoptedScene_Unloads() {
+            await OpenWithoutLoader(TestScenes.Plain);
+            SceneLoadOperations ops = Loader.LoadScene(TestScenes.Plain, true, false, null);
+            await AwaitOrFail(ops.FullOperation.WaitForCompletionTask(), "adopting");
+
+            await UnloadAndWait(TestScenes.Plain);
+
+            Assert.AreEqual(0, LoadedCount(TestScenes.Plain));
+        }
+
+        #endregion
+
         #region Loading
 
         [Test]
